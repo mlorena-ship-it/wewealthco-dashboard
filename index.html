@@ -1,0 +1,388 @@
+<!DOCTYPE html>
+<html lang="ro">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>We Wealth Co. — Revenue Dashboard</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:ital,wght@0,500;0,600;0,700;0,800;1,600;1,700;1,800&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+*{ box-sizing:border-box;margin:0;padding:0; }
+:root{
+  --bg:#09090b; --surface:#141418; --surface2:#1c1c23; --surface3:#27272f;
+  --border:rgba(255,255,255,0.07); --border2:rgba(255,255,255,0.12);
+  --text:#f0f0f3; --muted:#8484a0; --muted2:#50505f;
+  --violet:#8b5cf6; --violet-lt:#a78bfa; --violet-dim:rgba(139,92,246,0.12);
+  --green:#10b981; --green-dim:rgba(16,185,129,0.1);
+  --amber:#f59e0b; --amber-dim:rgba(245,158,11,0.1);
+  --red:#f87171; --red-dim:rgba(248,113,113,0.1);
+  --radius:14px;
+  --head:'Plus Jakarta Sans',-apple-system,sans-serif;
+  --body:'Inter',-apple-system,sans-serif;
+}
+body{ background:var(--bg); color:var(--text); font-family:var(--body); font-size:15px; line-height:1.65; min-height:100vh; }
+
+.header{ background:rgba(20,20,24,0.96); backdrop-filter:blur(16px); -webkit-backdrop-filter:blur(16px); border-bottom:1px solid var(--border); padding:18px 40px; position:sticky; top:0; z-index:100; display:flex; align-items:center; justify-content:space-between; }
+.hbrand{ font-family:var(--head); font-size:15px; font-weight:800; letter-spacing:-0.02em; }
+.hbrand em{ color:var(--violet-lt); font-style:italic; }
+.hright{ display:flex; align-items:center; gap:14px; }
+.hdate{ font-size:12px; color:var(--muted); }
+.pill{ display:inline-block; font-family:var(--head); font-size:11px; font-weight:700; padding:4px 12px; border-radius:20px; letter-spacing:0.3px; white-space:nowrap; }
+
+.hero{ background:var(--surface); border-bottom:1px solid var(--border); padding:40px 40px 36px; position:relative; overflow:hidden; }
+.hero::before{ content:''; position:absolute; top:-80px; left:50%; transform:translateX(-50%); width:700px; height:300px; background:radial-gradient(ellipse at center,rgba(139,92,246,0.09) 0%,transparent 65%); pointer-events:none; }
+.eyebrow{ font-family:var(--head); font-size:11px; font-weight:700; text-transform:uppercase; letter-spacing:1.8px; color:var(--violet-lt); margin-bottom:8px; }
+.htitle{ font-family:var(--head); font-size:28px; font-weight:800; letter-spacing:-0.04em; line-height:1.15; margin-bottom:28px; }
+.htitle em{ color:var(--violet-lt); font-style:italic; }
+
+.kpi-grid{ display:grid; grid-template-columns:repeat(3,1fr); gap:12px; }
+.kpi{ background:var(--surface2); border:1px solid var(--border2); border-radius:var(--radius); padding:20px 22px; }
+.kpi-label{ font-family:var(--head); font-size:10px; font-weight:700; text-transform:uppercase; letter-spacing:1.2px; color:var(--muted); margin-bottom:8px; display:flex; align-items:center; gap:8px; }
+.dot{ width:6px; height:6px; border-radius:50%; background:var(--violet); flex-shrink:0; }
+.dot.g{ background:var(--green); }
+.dot.a{ background:var(--amber); }
+.kpi-val{ font-family:var(--head); font-size:32px; font-weight:800; letter-spacing:-0.04em; line-height:1; margin-bottom:4px; }
+.kpi-denom{ font-size:18px; font-weight:600; color:var(--muted2); margin-left:3px; }
+.kpi-meta{ font-size:12px; color:var(--muted); }
+
+.content{ max-width:920px; margin:0 auto; padding:32px 40px 100px; }
+.two-col{ display:grid; grid-template-columns:1fr 1fr; gap:16px; margin-bottom:16px; }
+
+.card{ background:var(--surface); border:1px solid var(--border); border-radius:var(--radius); padding:24px 26px; margin-bottom:16px; }
+.card-title{ font-family:var(--head); font-size:10px; font-weight:700; text-transform:uppercase; letter-spacing:1.2px; color:var(--muted); margin-bottom:20px; display:flex; align-items:center; gap:8px; }
+
+.prog-row{ display:flex; justify-content:space-between; align-items:baseline; margin-bottom:10px; }
+.prog-big{ font-family:var(--head); font-size:26px; font-weight:800; letter-spacing:-0.04em; }
+.prog-big span{ font-size:13px; font-weight:500; color:var(--muted); margin-left:4px; }
+.prog-pct{ font-family:var(--head); font-size:13px; font-weight:700; color:var(--violet-lt); }
+.prog-track{ background:var(--surface3); border-radius:99px; height:10px; overflow:hidden; margin-bottom:10px; }
+.prog-fill{ height:100%; border-radius:99px; background:linear-gradient(90deg,var(--violet),var(--violet-lt)); }
+.prog-fill.green-fill{ background:linear-gradient(90deg,var(--green),#34d399); }
+.prog-caption{ display:flex; flex-wrap:wrap; gap:18px; font-size:12px; color:var(--muted); margin-bottom:4px; }
+.prog-caption strong{ color:var(--text); }
+.prog-source{ font-size:10px; color:var(--muted2); }
+
+.divider{ height:1px; background:var(--border); margin:18px 0; }
+
+.funnel-row{ display:flex; align-items:center; justify-content:center; overflow-x:auto; gap:0; padding:8px 0; }
+.fstep{ text-align:center; min-width:110px; padding:18px 14px; background:var(--surface2); border:1px solid var(--border2); border-radius:var(--radius); flex-shrink:0; }
+.fnum{ font-family:var(--head); font-size:34px; font-weight:800; letter-spacing:-0.04em; color:var(--text); line-height:1; margin-bottom:4px; }
+.flabel{ font-family:var(--head); font-size:12px; font-weight:700; }
+.fsub{ font-size:11px; color:var(--muted); margin-top:2px; }
+.farrow{ display:flex; flex-direction:column; align-items:center; padding:0 10px; flex-shrink:0; min-width:60px; }
+.frate{ font-family:var(--head); font-size:13px; font-weight:700; color:var(--amber); white-space:nowrap; }
+.farricon{ font-size:20px; color:var(--muted2); line-height:1.2; }
+.farrnote{ font-size:9px; color:var(--muted2); text-align:center; margin-top:2px; white-space:nowrap; }
+.funnel-note{ font-size:11px; color:var(--muted2); text-align:center; margin-top:14px; }
+
+.pbadge{ display:inline-block; font-family:var(--head); font-size:10px; font-weight:700; padding:2px 9px; border-radius:99px; white-space:nowrap; }
+.pbadge.urgent{ background:var(--red-dim); border:1px solid rgba(248,113,113,0.3); color:var(--red); }
+.pbadge.warm{ background:var(--amber-dim); border:1px solid rgba(245,158,11,0.3); color:var(--amber); }
+.pbadge.paused{ background:var(--surface3); border:1px solid var(--border2); color:var(--muted); }
+.pbadge.normal{ background:var(--surface2); border:1px solid var(--border); color:var(--muted2); }
+
+table{ width:100%; border-collapse:collapse; }
+th{ font-family:var(--head); font-size:10px; font-weight:700; text-transform:uppercase; letter-spacing:1px; color:var(--muted); padding:0 10px 12px; text-align:left; border-bottom:1px solid var(--border); }
+td{ padding:10px; border-bottom:1px solid var(--border); vertical-align:top; font-size:13px; }
+tr:last-child td{ border-bottom:none; }
+.td-name{ font-family:var(--head); font-weight:700; font-size:13px; letter-spacing:-0.01em; color:var(--text); }
+.td-num{ font-family:var(--head); font-weight:700; font-size:13px; white-space:nowrap; }
+.td-muted{ color:var(--muted); font-size:12px; }
+.td-note{ color:var(--muted); font-size:12px; line-height:1.5; }
+
+.footer{ text-align:center; padding:20px 40px 48px; font-size:11px; color:var(--muted2); border-top:1px solid var(--border); }
+
+@media(max-width:680px){
+  .hero,.content{ padding:24px 20px; }
+  .kpi-grid,.two-col{ grid-template-columns:1fr; }
+  .header{ padding:14px 20px; }
+  .htitle{ font-size:22px; }
+  .kpi-val{ font-size:26px; }
+  .fstep{ min-width:80px; padding:12px 8px; }
+  .fnum{ font-size:26px; }
+}
+</style>
+</head>
+<body>
+
+<div class="header">
+  <div class="hbrand">We <em>Wealth</em> Co.</div>
+  <div class="hright">
+    <span class="hdate">Actualizat 08 May 2026, 16:10</span>
+    <span class="pill" style="background:var(--violet-dim);border:1px solid rgba(139,92,246,0.3);color:var(--violet-lt)">Revenue Dashboard</span>
+  </div>
+</div>
+
+<!-- HERO -->
+<div class="hero">
+  <div class="eyebrow">We Wealth Co. · Mai 2026</div>
+  <div class="htitle">Revenue <em>Dashboard</em></div>
+  <div class="kpi-grid">
+
+    <div class="kpi">
+      <div class="kpi-label"><span class="dot"></span>Target Anual 2026</div>
+      <div class="kpi-val" style="color:var(--violet-lt)">68,631</div>
+      <div class="kpi-meta">4,631 semnat + 8 luni × 8,000 target</div>
+    </div>
+
+    <div class="kpi">
+      <div class="kpi-label"><span class="dot a"></span>Pipeline Mai</div>
+      <div class="kpi-val" style="color:var(--amber)">5,100</div>
+      <div class="kpi-meta">8 clienți nesemnați cu luna Mai</div>
+    </div>
+
+    <div class="kpi">
+      <div class="kpi-label"><span class="dot g"></span>UN Semnat 2026</div>
+      <div class="kpi-val" style="color:var(--green)">4,631</div>
+      <div class="kpi-meta">de la 1 Ianuarie 2026 · sursa OVB</div>
+    </div>
+
+  </div>
+</div>
+
+<!-- CONTENT -->
+<div class="content">
+
+  <!-- TARGET ANUAL + ISTORICUL LUNAR side by side -->
+  <div class="two-col">
+
+    <div class="card" style="margin-bottom:0">
+      <div class="card-title"><span class="dot"></span>Target Anual Adaptat — 2026</div>
+
+      <!-- Annual progress -->
+      <div class="prog-row">
+        <div class="prog-big">4,631 <span>/ 68,631 UN</span></div>
+        <div class="prog-pct">7%</div>
+      </div>
+      <div class="prog-track">
+        <div class="prog-fill " style="width:7%"></div>
+      </div>
+      <div class="prog-caption">
+        <span>Restant până la target: <strong>64,000 UN</strong></span>
+        <span><strong>8</strong> luni rămase</span>
+      </div>
+      <div class="prog-source">Target = semnat YTD + 8 × 8,000 UN/lună</div>
+
+      <div class="divider"></div>
+
+      <!-- Monthly target (current month only) -->
+      <div class="card-title" style="margin-bottom:14px"><span class="dot a"></span>Target Mai</div>
+      <div class="prog-row">
+        <div class="prog-big">0 <span>/ 8,000 UN</span></div>
+        <div class="prog-pct">0%</div>
+      </div>
+      <div class="prog-track">
+        <div class="prog-fill" style="width:0%"></div>
+      </div>
+      <div class="prog-caption">
+        <span>Restant: <strong>8,000 UN</strong></span>
+        <span><strong>23</strong> zile rămase</span>
+        <span>Pipeline: <strong>5,100 UN</strong></span>
+      </div>
+    </div>
+
+    <!-- MONTHLY HISTORY -->
+    <div class="card" style="margin-bottom:0">
+      <div class="card-title"><span class="dot"></span>Istoric Lunar — Virtual Office OVB</div>
+      <div style="background:var(--surface3);border:1px solid rgba(139,92,246,0.3);border-radius:9px;padding:10px 14px;margin-bottom:8px;">
+          <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:6px;">
+            <span style="font-family:var(--head);font-size:12px;font-weight:700;color:var(--violet-lt);">Mai 2026 <span style="font-size:10px;font-weight:600;color:var(--muted)">← curent</span></span>
+            <span style="font-family:var(--head);font-size:13px;font-weight:800;color:var(--violet-lt);">0 <span style="font-size:11px;font-weight:500;color:var(--muted);">UN</span></span>
+          </div>
+          <div style="background:var(--bg);border-radius:99px;height:6px;overflow:hidden;">
+            <div style="height:100%;border-radius:99px;width:0%;background:var(--amber);"></div>
+          </div>
+          <div style="font-size:10px;color:var(--muted);margin-top:4px;">0% din 8,000 UN target lunar</div>
+        </div><div style="background:var(--surface2);border-radius:9px;padding:10px 14px;margin-bottom:8px;">
+          <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:6px;">
+            <span style="font-family:var(--head);font-size:12px;font-weight:700;color:var(--text);">Aprilie 2026</span>
+            <span style="font-family:var(--head);font-size:13px;font-weight:800;color:var(--text);">3,215 <span style="font-size:11px;font-weight:500;color:var(--muted);">UN</span></span>
+          </div>
+          <div style="background:var(--bg);border-radius:99px;height:6px;overflow:hidden;">
+            <div style="height:100%;border-radius:99px;width:40%;background:var(--violet);"></div>
+          </div>
+          <div style="font-size:10px;color:var(--muted);margin-top:4px;">40% din 8,000 UN target lunar</div>
+        </div><div style="background:var(--surface2);border-radius:9px;padding:10px 14px;margin-bottom:8px;">
+          <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:6px;">
+            <span style="font-family:var(--head);font-size:12px;font-weight:700;color:var(--text);">Martie 2026</span>
+            <span style="font-family:var(--head);font-size:13px;font-weight:800;color:var(--text);">1,416 <span style="font-size:11px;font-weight:500;color:var(--muted);">UN</span></span>
+          </div>
+          <div style="background:var(--bg);border-radius:99px;height:6px;overflow:hidden;">
+            <div style="height:100%;border-radius:99px;width:18%;background:var(--amber);"></div>
+          </div>
+          <div style="font-size:10px;color:var(--muted);margin-top:4px;">18% din 8,000 UN target lunar</div>
+        </div><div style="background:var(--surface2);border-radius:9px;padding:10px 14px;margin-bottom:8px;">
+          <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:6px;">
+            <span style="font-family:var(--head);font-size:12px;font-weight:700;color:var(--text);">Decembrie 2025</span>
+            <span style="font-family:var(--head);font-size:13px;font-weight:800;color:var(--text);">2,911 <span style="font-size:11px;font-weight:500;color:var(--muted);">UN</span></span>
+          </div>
+          <div style="background:var(--bg);border-radius:99px;height:6px;overflow:hidden;">
+            <div style="height:100%;border-radius:99px;width:36%;background:var(--amber);"></div>
+          </div>
+          <div style="font-size:10px;color:var(--muted);margin-top:4px;">36% din 8,000 UN target lunar</div>
+        </div><div style="background:var(--surface2);border-radius:9px;padding:10px 14px;margin-bottom:8px;">
+          <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:6px;">
+            <span style="font-family:var(--head);font-size:12px;font-weight:700;color:var(--text);">Noiembrie 2025</span>
+            <span style="font-family:var(--head);font-size:13px;font-weight:800;color:var(--text);">1,503 <span style="font-size:11px;font-weight:500;color:var(--muted);">UN</span></span>
+          </div>
+          <div style="background:var(--bg);border-radius:99px;height:6px;overflow:hidden;">
+            <div style="height:100%;border-radius:99px;width:19%;background:var(--amber);"></div>
+          </div>
+          <div style="font-size:10px;color:var(--muted);margin-top:4px;">19% din 8,000 UN target lunar</div>
+        </div>
+    </div>
+
+  </div>
+  <div style="height:16px"></div>
+
+  <!-- CONVERSION FUNNEL -->
+  <div class="card">
+    <div class="card-title"><span class="dot"></span>Rata de Conversie — Funnel Diana</div>
+    
+    <div class="funnel-row">
+      <div class="fstep" style=""><div class="fnum">28</div><div class="flabel" style="color:var(--violet-lt)">Analiză</div><div class="fsub">ținute</div></div>
+      <div class="farrow"><div class="frate">75%</div><div class="farricon">→</div></div>
+      <div class="fstep" style=""><div class="fnum">21</div><div class="flabel" style="color:var(--violet-lt)">C1</div><div class="fsub">consultații</div></div>
+      <div class="farrow"><div class="frate">—</div><div class="farricon">→</div><div class="farrnote">calendar sync</div></div>
+      <div class="fstep" style="opacity:0.4;"><div class="fnum">—</div><div class="flabel" style="color:var(--muted)">C2</div><div class="fsub">coming soon</div></div>
+      <div class="farrow"><div class="frate">29%</div><div class="farricon">→</div></div>
+      <div class="fstep" style=""><div class="fnum">6</div><div class="flabel" style="color:var(--violet-lt)">Semnat</div><div class="fsub">clienți</div></div>
+    </div>
+    <div class="funnel-note">* C2 va fi calculat după sincronizarea Google Calendar · calculat din stadiile curente CRM</div>
+  </div>
+
+  <!-- FOLLOW-UP QUEUE -->
+  <div class="card">
+    <div class="card-title"><span class="dot a"></span>Clienți de Revenit — Follow-up Queue</div>
+    <table>
+      <thead>
+        <tr><th>Client</th><th>Stage</th><th>Luna</th><th>UN Est.</th><th>Prioritate</th><th>Note</th></tr>
+      </thead>
+      <tbody><tr>
+          <td class="td-name">Andreia Palade</td>
+          <td><span class="pill" style="background:var(--amber-dim);border:1px solid rgba(245,158,11,0.3);color:var(--amber)">Tinut Analiza</span></td>
+          <td class="td-muted">Aprilie</td>
+          <td class="td-num">1,200 UN</td>
+          <td><span class="pbadge urgent">Urgent</span></td>
+          <td class="td-note">de stabilit C1 cu sotul</td>
+        </tr><tr>
+          <td class="td-name">Adina Meret</td>
+          <td><span class="pill" style="background:var(--amber-dim);border:1px solid rgba(245,158,11,0.3);color:var(--amber)">Tinut Analiza</span></td>
+          <td class="td-muted">Aprilie</td>
+          <td class="td-num">944 UN</td>
+          <td><span class="pbadge urgent">Urgent</span></td>
+          <td class="td-note">reminder pt C1 sent</td>
+        </tr><tr>
+          <td class="td-name">Vlad Marlaneanu</td>
+          <td><span class="pill" style="background:var(--amber-dim);border:1px solid rgba(245,158,11,0.3);color:var(--amber)">Tinut Analiza</span></td>
+          <td class="td-muted">Aprilie</td>
+          <td class="td-num">774 UN</td>
+          <td><span class="pbadge urgent">Urgent</span></td>
+          <td class="td-note">i-am dat mail cu datele despre compania noastra asa cum…</td>
+        </tr><tr>
+          <td class="td-name">Ramona Barbu (Ioan Rus)</td>
+          <td><span class="pill" style="background:var(--violet-dim);border:1px solid rgba(139,92,246,0.3);color:var(--violet-lt)">C1</span></td>
+          <td class="td-muted">Martie</td>
+          <td class="td-num">700 UN</td>
+          <td><span class="pbadge urgent">Urgent</span></td>
+          <td class="td-note">stabilit C2, dar s-a imbolnavit, de facut follow-up (a …</td>
+        </tr><tr>
+          <td class="td-name">Larisa Focos</td>
+          <td><span class="pill" style="background:var(--amber-dim);border:1px solid rgba(245,158,11,0.3);color:var(--amber)">Tinut Analiza</span></td>
+          <td class="td-muted">Aprilie</td>
+          <td class="td-num">472 UN</td>
+          <td><span class="pbadge urgent">Urgent</span></td>
+          <td class="td-note">reminder pt C1 sent; no answer</td>
+        </tr><tr>
+          <td class="td-name">Madalina Mihai</td>
+          <td><span class="pill" style="background:var(--amber-dim);border:1px solid rgba(245,158,11,0.3);color:var(--amber)">Tinut Analiza</span></td>
+          <td class="td-muted">Martie</td>
+          <td class="td-num">700 UN</td>
+          <td><span class="pbadge warm">De programat C1</span></td>
+          <td class="td-note">stabilit C1 pe 5 martie, inchidere de credit + investit…</td>
+        </tr><tr>
+          <td class="td-name">Alina Arhip</td>
+          <td><span class="pill" style="background:var(--amber-dim);border:1px solid rgba(245,158,11,0.3);color:var(--amber)">Tinut Analiza</span></td>
+          <td class="td-muted">Iulie</td>
+          <td class="td-num">0 UN</td>
+          <td><span class="pbadge warm">De programat C1</span></td>
+          <td class="td-note">in proces de divort, trebuie sa vedem cu cat il are de …</td>
+        </tr><tr>
+          <td class="td-name">Lorand Gombos</td>
+          <td><span class="pill" style="background:var(--violet-dim);border:1px solid rgba(139,92,246,0.3);color:var(--violet-lt)">C1</span></td>
+          <td class="td-muted">Aprilie</td>
+          <td class="td-num">774 UN</td>
+          <td><span class="pbadge paused">În pauză</span></td>
+          <td class="td-note">mi-a dat mail ca din motive personale trebuie sa puna p…</td>
+        </tr><tr>
+          <td class="td-name">Catalin Popescu</td>
+          <td><span class="pill" style="background:var(--violet-dim);border:1px solid rgba(139,92,246,0.3);color:var(--violet-lt)">C1</span></td>
+          <td class="td-muted">Aprilie</td>
+          <td class="td-num">1,200 UN</td>
+          <td><span class="pbadge normal">Follow-up</span></td>
+          <td class="td-note">update again: maine dimineata</td>
+        </tr><tr>
+          <td class="td-name">Madalina Feldiorean</td>
+          <td><span class="pill" style="background:var(--violet-dim);border:1px solid rgba(139,92,246,0.3);color:var(--violet-lt)">C1</span></td>
+          <td class="td-muted">Mai</td>
+          <td class="td-num">946 UN</td>
+          <td><span class="pbadge normal">Follow-up</span></td>
+          <td class="td-note"></td>
+        </tr><tr>
+          <td class="td-name">Dinu Stratila</td>
+          <td><span class="pill" style="background:var(--violet-dim);border:1px solid rgba(139,92,246,0.3);color:var(--violet-lt)">C1</span></td>
+          <td class="td-muted">Mai</td>
+          <td class="td-num">944 UN</td>
+          <td><span class="pbadge normal">Follow-up</span></td>
+          <td class="td-note"></td>
+        </tr><tr>
+          <td class="td-name">Silviu Lucian Tirui</td>
+          <td><span class="pill" style="background:var(--violet-dim);border:1px solid rgba(139,92,246,0.3);color:var(--violet-lt)">C1</span></td>
+          <td class="td-muted">Mai</td>
+          <td class="td-num">850 UN</td>
+          <td><span class="pbadge normal">Follow-up</span></td>
+          <td class="td-note">c1 stabilit</td>
+        </tr></tbody>
+    </table>
+  </div>
+
+  <!-- SIGNED CLIENTS -->
+  <div class="card">
+    <div class="card-title"><span class="dot g"></span>Clienți Semnați</div>
+    <table>
+      <thead><tr><th>Client</th><th>UN Semnat</th><th>Luna</th></tr></thead>
+      <tbody><tr>
+          <td class="td-name">Cosofret Cristi</td>
+          <td class="td-num" style="color:var(--green)">944 UN</td>
+          <td class="td-muted">Aprilie</td>
+        </tr><tr>
+          <td class="td-name">Dragos Dumitrescu</td>
+          <td class="td-num" style="color:var(--green)">1,169 UN</td>
+          <td class="td-muted">Aprilie</td>
+        </tr><tr>
+          <td class="td-name">Remus Neagu</td>
+          <td class="td-num" style="color:var(--green)">1,227 UN</td>
+          <td class="td-muted">Martie</td>
+        </tr><tr>
+          <td class="td-name">Amelia Toth</td>
+          <td class="td-num" style="color:var(--green)">0 UN</td>
+          <td class="td-muted">Martie</td>
+        </tr><tr>
+          <td class="td-name">Johnny Radu</td>
+          <td class="td-num" style="color:var(--green)">472 UN</td>
+          <td class="td-muted">Martie</td>
+        </tr><tr>
+          <td class="td-name">Tudor Olar</td>
+          <td class="td-num" style="color:var(--green)">472 UN</td>
+          <td class="td-muted">Aprilie</td>
+        </tr></tbody>
+    </table>
+  </div>
+
+</div>
+
+<div class="footer">We Wealth Co. &nbsp;·&nbsp; Revenue Dashboard &nbsp;·&nbsp; Mai 2026</div>
+
+</body>
+</html>
